@@ -59,7 +59,7 @@ def compute_peak_token_non_compression(data) -> float:
             break
     res = len(encoding.encode(solution_str))
 
-    if "memories" in data:
+    if data.get("memories"):
         max_mem = max(len(encoding.encode(mem)) for mem in data["memories"])
         res += max_mem
     return res
@@ -87,7 +87,7 @@ def compute_peak_token_compression(data) -> float:
     if peak_count == 0:
         return None
 
-    if "memories" in data:
+    if data.get("memories"):
         max_mem = max(len(encoding.encode(mem)) for mem in data["memories"])
         peak_count += max_mem
 
@@ -256,6 +256,11 @@ def compute_inference_time(data) -> float:
         return None
     return data["time_taken"]
 
+def mean_or_na(values):
+    observed = [value for value in values if value is not None]
+    return sum(observed) / len(observed) if observed else "N/A"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--trajectory_jsonl_path", required=True, help="Enter the path to your eval file contatining all trajectories.")
@@ -313,18 +318,11 @@ if __name__ == "__main__":
         all_peak_token_non_compressions.append(peak_token_non_compression)
         all_dependency_non_compressions.append(dependency_non_compression)
 
-    # filter out None
-    all_compression_ratios = [x for x in all_compression_ratios if x is not None]
-    all_peak_token_compressions = [x for x in all_peak_token_compressions if x is not None]
-    all_dependency_compressions = [x for x in all_dependency_compressions if x is not None]
-    all_peak_token_non_compressions = [x for x in all_peak_token_non_compressions if x is not None]
-    all_dependency_non_compressions = [x for x in all_dependency_non_compressions if x is not None]
-
-    print(f"F1: {sum(all_scores_f1) / len(all_scores_f1)}")
-    print(f"EM: {sum(all_scores_em) / len(all_scores_em)}")
-    print(f"MBE: {sum(all_scores_mbe) / len(all_scores_mbe)}")
-    print(f"Compression Ratio: {sum(all_compression_ratios) / len(all_compression_ratios)}")
-    print(f"Peak Token Compression: {sum(all_peak_token_compressions) / len(all_peak_token_compressions)}")
-    print(f"Dependency Compression: {sum(all_dependency_compressions) / len(all_dependency_compressions)}")
-    print(f"Peak Token Non-Compression: {sum(all_peak_token_non_compressions) / len(all_peak_token_non_compressions)}")
-    print(f"Dependency Non-Compression: {sum(all_dependency_non_compressions) / len(all_dependency_non_compressions)}")
+    print(f"F1: {mean_or_na(all_scores_f1)}")
+    print(f"EM: {mean_or_na(all_scores_em)}")
+    print(f"MBE: {mean_or_na(all_scores_mbe)}")
+    print(f"Compression Ratio: {mean_or_na(all_compression_ratios)}")
+    print(f"Peak Token Compression: {mean_or_na(all_peak_token_compressions)}")
+    print(f"Dependency Compression: {mean_or_na(all_dependency_compressions)}")
+    print(f"Peak Token Non-Compression: {mean_or_na(all_peak_token_non_compressions)}")
+    print(f"Dependency Non-Compression: {mean_or_na(all_dependency_non_compressions)}")
